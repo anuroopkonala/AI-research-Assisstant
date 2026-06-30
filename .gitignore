@@ -1,0 +1,52 @@
+# Python environment compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Sensitive configuration keys
+.env
+
+# Local SQLite databases (holds local logins and session logs)
+*.db
+users.db
+user_memory.db
+
+# Generated Research report outputs (temporary compiled artifacts)
+output.txt
+output.pdf
+
+# Editor configs
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# OS metadata files
+.DS_Store
+Thumbs.db

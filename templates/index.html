@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Research Assistant</title>
+    <!-- Gemini-styled Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar for session history / metadata -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <button class="new-chat-btn" id="new-chat-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" fill="currentColor"/></svg>
+                    <span>New research</span>
+                </button>
+            </div>
+            <div class="sidebar-content">
+                <div class="history-section">
+                    <div class="section-title">Recent Research</div>
+                    <div class="history-list" id="history-list">
+                        <!-- Filled dynamically -->
+                    </div>
+                </div>
+            </div>
+            <div class="sidebar-footer">
+                <div class="user-profile-wrapper">
+                    <div class="user-profile">
+                        <span class="user-avatar">{{ session['username'][0].upper() if 'username' in session else 'U' }}</span>
+                        <span class="user-name">{{ session['username'] if 'username' in session else 'User' }}</span>
+                    </div>
+                    <a href="/logout" class="logout-btn" title="Sign Out">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Panel -->
+        <main class="main-panel">
+            <!-- Top Navbar -->
+            <header class="navbar">
+                <div class="navbar-brand">
+                    <span>Research Assistant</span>
+                    <span class="model-badge">Deep Research v2</span>
+                </div>
+            </header>
+
+            <!-- Scrollable chat wrapper pushing scrollbars to the right margin edge -->
+            <div class="chat-scroll-wrapper" id="chat-scroll-wrapper">
+                <div class="chat-container" id="chat-container">
+                <!-- Idle State Landing View -->
+                <div class="landing-view" id="landing-view">
+                    <h1 class="greeting">Hello, <span class="gradient-text">{{ session['username'] if 'username' in session else 'Researcher' }}</span></h1>
+                    <p class="prompt-suggestion-title">What would you like to research today?</p>
+                    
+                    <div class="suggestions-grid">
+                        <div class="suggestion-card" data-query="How do cooking times and temperatures affect mutton biryani texture?">
+                            <p>Cooking dynamics of Mutton Biryani</p>
+                            <span class="suggestion-icon">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                            </span>
+                        </div>
+                        <div class="suggestion-card" data-query="Explain the neural basis of cognitive psychology.">
+                            <p>Neural basis of cognitive psychology</p>
+                            <span class="suggestion-icon">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
+                            </span>
+                        </div>
+                        <div class="suggestion-card" data-query="Research Quantum Computing advancements and real-world applications.">
+                            <p>Quantum Computing advancements</p>
+                            <span class="suggestion-icon">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Generating / Response View -->
+                <div class="response-view hidden" id="response-view">
+                    <!-- User chat bubble -->
+                    <div class="user-message-bubble" id="user-query-display"></div>
+
+                    <!-- Gemini Shimmering Loading Animation -->
+                    <div class="gemini-loading hidden" id="gemini-loading">
+                        <div class="gemini-bar bar-1"></div>
+                        <div class="gemini-bar bar-2"></div>
+                        <div class="gemini-bar bar-3"></div>
+                    </div>
+
+                    <!-- Assistant response capsule -->
+                    <div class="agent-response-card">
+                        <div class="response-header">
+                            <div class="agent-avatar-glow"></div>
+                            <span class="agent-title" id="pipeline-status">Pipeline Active</span>
+                        </div>
+                        
+                        <!-- Interactive details container hiding console logs natively like ChatGPT Deep Research -->
+                        <details class="logs-expander" id="logs-expander-details">
+                            <summary class="logs-expander-summary">
+                                <span>View Research Progress Logs</span>
+                                <span class="logs-counter-badge" id="logs-count">0 lines</span>
+                            </summary>
+                            <div class="live-report-container" id="live-report-container">
+                                <!-- Real-time logs are appended here -->
+                            </div>
+                        </details>
+
+                        <!-- Dynamic Markdown Report summary preview -->
+                        <div class="synthesized-report-preview hidden" id="report-preview-box">
+                            <div class="preview-header">Synthesized Executive Summary</div>
+                            <div class="preview-content" id="report-preview-text">
+                                <!-- Streamed or loaded preview text goes here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Download Options -->
+                    <div class="download-card hidden" id="download-card">
+                        <h3>Research Report Synthesized</h3>
+                        <p>Your interactive 5-page publication-grade PDF and raw Markdown files are ready.</p>
+                        <div class="actions-row">
+                            <a href="/download_pdf" class="action-btn pdf-btn" download>
+                                <svg class="icon" viewBox="0 0 24 24" width="20" height="20"><path d="M19 12v7H5v-7H3v7c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2zm-6 .67l2.59-2.58L17 11.5l-5 5-5-5 1.41-1.41L11 12.67V3h2v9.67z" fill="currentColor"/></svg>
+                                Download PDF Document
+                            </a>
+                            <a href="/download_report" class="action-btn md-btn" download>
+                                <svg class="icon" viewBox="0 0 24 24" width="20" height="20"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" fill="currentColor"/></svg>
+                                Download Markdown Report
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+            <!-- Bottom Chat Input Bar -->
+            <footer class="input-panel">
+                <form id="research-form" class="chat-input-form">
+                    <div class="chat-input-wrapper">
+                        <textarea 
+                            id="query" 
+                            rows="1" 
+                            placeholder="Ask Research Assistant..." 
+                            required
+                        ></textarea>
+                        
+                        <div class="input-controls">
+                            <!-- custom upwards-opening popover selector -->
+                            <div class="depth-selector-container">
+                                <button type="button" class="depth-pill-btn" id="depth-pill-btn" title="Click to change research depth">
+                                    <span class="depth-pill-icon">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                                    </span>
+                                    <span id="active-depth-label" class="active-depth-label">Detailed (4 Loops)</span>
+                                    <svg class="chevron-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                                </button>
+                                
+                                <input type="hidden" id="max_iterations" name="max_iterations" value="4">
+                                
+                                <div class="depth-popover-menu hidden" id="depth-popover-menu">
+                                    <div class="popover-item" data-value="2">
+                                        <div class="popover-item-header">
+                                            <span class="popover-item-title">Fast Overview</span>
+                                            <span class="popover-item-badge">2 Loops</span>
+                                        </div>
+                                        <p class="popover-item-desc">Quick overview and outlines. (Fastest)</p>
+                                    </div>
+                                    <div class="popover-item" data-value="3">
+                                        <div class="popover-item-header">
+                                            <span class="popover-item-title">Standard Research</span>
+                                            <span class="popover-item-badge">3 Loops</span>
+                                        </div>
+                                        <p class="popover-item-desc">Comprehensive 360-degree source research.</p>
+                                    </div>
+                                    <div class="popover-item active" data-value="4">
+                                        <div class="popover-item-header">
+                                            <span class="popover-item-title">Detailed Analysis</span>
+                                            <span class="popover-item-badge">4 Loops</span>
+                                        </div>
+                                        <p class="popover-item-desc">High-density semantic crawls & gaps reflection. (Deepest)</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="send-btn" id="send-btn" aria-label="Send query">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" fill="currentColor"/></svg>
+                            </button>
+                            <button type="button" class="stop-btn hidden" id="stop-btn" aria-label="Stop research">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2" ry="2" fill="currentColor"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="disclaimer">
+                        Research Assistant will crawl authoritative scholarly databases. Verify key parameters.
+                    </div>
+                </form>
+            </footer>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
