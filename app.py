@@ -163,13 +163,13 @@ sys.stdout = DualLogger(sys.stdout, state)
 # ---------------------------------------------------------------------------
 
 def make_report_paths(username: str, query: str) -> tuple[str, str]:
-    """Returns (txt_path, pdf_path) under reports/<username>/."""
+    """Returns (md_path, pdf_path) under reports/<username>/."""
     slug      = re.sub(r"[^a-zA-Z0-9]+", "_", query[:40]).strip("_").lower()
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     user_dir  = os.path.join(BASE_DIR, "reports", username)
     os.makedirs(user_dir, exist_ok=True)
     base     = os.path.join(user_dir, f"{timestamp}_{slug}")
-    return base + ".txt", base + ".pdf"
+    return base + ".md", base + ".pdf"
 
 
 # ---------------------------------------------------------------------------
@@ -490,7 +490,7 @@ def download_report():
 
     path = _resolve_file_path("txt_path", request.args.get("session_id", type=int))
     if path and os.path.exists(path):
-        return send_file(path, as_attachment=True, download_name="research_report.txt")
+        return send_file(path, as_attachment=True, download_name="research_report.md")
     return "Markdown report not found. Run a research task first.", 404
 
 
