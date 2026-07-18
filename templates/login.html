@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign In - AI Research Assistant</title>
+    <link rel="icon" type="image/svg+xml" href="/static/img/logo.svg">
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -88,34 +89,23 @@
             gap: 28px;
         }
 
-        /* Animated G logo */
+        /* Custom logo */
         .logo-wrap {
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 14px;
         }
-        .g-logo {
-            width: 52px;
-            height: 52px;
-            border-radius: 50%;
-            background: conic-gradient(
-                var(--blue-g) 0deg 90deg,
-                var(--red-g) 90deg 180deg,
-                var(--yellow-g) 180deg 270deg,
-                var(--green-g) 270deg 360deg
-            );
-            animation: spinLogo 8s linear infinite;
-            position: relative;
+        .app-logo {
+            width: 64px;
+            height: 64px;
+            animation: logoPulse 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 12px rgba(122,156,248,0.45));
         }
-        .g-logo::after {
-            content: '';
-            position: absolute;
-            inset: 5px;
-            border-radius: 50%;
-            background: var(--card);
+        @keyframes logoPulse {
+            0%, 100% { filter: drop-shadow(0 0 10px rgba(122,156,248,0.4)); }
+            50%       { filter: drop-shadow(0 0 22px rgba(194,136,249,0.6)); }
         }
-        @keyframes spinLogo { to { transform: rotate(360deg); } }
 
         .logo-wrap h1 {
             font-family: 'Google Sans', 'Outfit', sans-serif;
@@ -236,7 +226,7 @@
     <div class="auth-wrap">
         <div class="card">
             <div class="logo-wrap">
-                <div class="g-logo"></div>
+                <img src="/static/img/logo.svg" alt="AI Research Assistant" class="app-logo">
                 <h1>Welcome Back</h1>
                 <p>Sign in to continue your research</p>
             </div>

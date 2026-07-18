@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80" fill="none">
+  <defs>
+    <linearGradient id="logoGrad" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0%"   stop-color="#7a9cf8"/>
+      <stop offset="100%" stop-color="#c288f9"/>
+    </linearGradient>
+    <linearGradient id="logoGradSoft" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0%"   stop-color="#7a9cf8" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#c288f9" stop-opacity="0.55"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="nodeGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="1.8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Magnifying glass outer ring -->
+  <circle cx="32" cy="32" r="20" stroke="url(#logoGrad)" stroke-width="3.2" filter="url(#glow)"/>
+
+  <!-- Inner ring depth effect -->
+  <circle cx="32" cy="32" r="14.5" stroke="url(#logoGradSoft)" stroke-width="1"/>
+
+  <!-- Neural connection lines inside lens -->
+  <line x1="32" y1="22" x2="24" y2="38" stroke="url(#logoGradSoft)" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="32" y1="22" x2="40" y2="38" stroke="url(#logoGradSoft)" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="24" y1="38" x2="40" y2="38" stroke="url(#logoGradSoft)" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="32" y1="30" x2="32" y2="22" stroke="url(#logoGradSoft)" stroke-width="1" stroke-linecap="round"/>
+  <line x1="32" y1="30" x2="24" y2="38" stroke="url(#logoGradSoft)" stroke-width="1" stroke-linecap="round"/>
+  <line x1="32" y1="30" x2="40" y2="38" stroke="url(#logoGradSoft)" stroke-width="1" stroke-linecap="round"/>
+
+  <!-- Outer triangle nodes -->
+  <circle cx="32" cy="22" r="2.8" fill="url(#logoGrad)" filter="url(#nodeGlow)"/>
+  <circle cx="24" cy="38" r="2.8" fill="url(#logoGrad)" filter="url(#nodeGlow)"/>
+  <circle cx="40" cy="38" r="2.8" fill="url(#logoGrad)" filter="url(#nodeGlow)"/>
+
+  <!-- Center hub node -->
+  <circle cx="32" cy="30" r="3.8" fill="url(#logoGrad)" filter="url(#nodeGlow)"/>
+  <circle cx="32" cy="30" r="1.8" fill="#0f0f10"/>
+
+  <!-- Magnifying glass handle -->
+  <line x1="47.5" y1="47.5" x2="60" y2="60" stroke="url(#logoGrad)" stroke-width="5" stroke-linecap="round" filter="url(#glow)"/>
+  <circle cx="60" cy="60" r="2.8" fill="url(#logoGrad)"/>
+</svg>

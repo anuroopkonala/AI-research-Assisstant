@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI Research Assistant</title>
+    <link rel="icon" type="image/svg+xml" href="/static/img/logo.svg">
     <!-- Gemini-styled Font -->
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
@@ -13,6 +14,10 @@
         <!-- Sidebar for session history / metadata -->
         <aside class="sidebar">
             <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <img src="/static/img/logo.svg" alt="logo" class="sidebar-logo">
+                    <span class="sidebar-brand-name">ResearchAI</span>
+                </div>
                 <button class="new-chat-btn" id="new-chat-btn">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" fill="currentColor"/></svg>
                     <span>New research</span>

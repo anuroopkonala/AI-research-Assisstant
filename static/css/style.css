@@ -80,7 +80,41 @@ body {
 }
 
 .sidebar-header {
-    margin-bottom: 25px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* Brand mark row inside sidebar */
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 2px;
+}
+
+.sidebar-logo {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    filter: drop-shadow(0 0 6px rgba(122, 156, 248, 0.5));
+    animation: logoPulse 3s ease-in-out infinite;
+}
+
+@keyframes logoPulse {
+    0%, 100% { filter: drop-shadow(0 0 6px rgba(122, 156, 248, 0.4)); }
+    50%       { filter: drop-shadow(0 0 14px rgba(194, 136, 249, 0.7)); }
+}
+
+.sidebar-brand-name {
+    font-size: 1rem;
+    font-weight: 600;
+    background: linear-gradient(135deg, #7a9cf8, #c288f9);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.2px;
 }
 
 .new-chat-btn {
