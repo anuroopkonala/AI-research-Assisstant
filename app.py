@@ -283,7 +283,9 @@ def check_username():
 def send_otp():
     """
     Step-1 of registration: validates email uniqueness, generates OTP,
-    stores it server-side with 10-min expiry, and sends the verification email.
+    stores it server-side with 10-min expiry, and fires the verification
+    email in a background thread so the response is returned immediately
+    without blocking on SMTP latency.
     """
     data  = request.get_json() or {}
     email = data.get("email", "").strip().lower()
@@ -307,9 +309,15 @@ def send_otp():
         "expires_at": datetime.now() + timedelta(minutes=10),
     }
 
-    ok = send_otp_email(email, otp)
-    if not ok:
-        return jsonify({"success": False, "message": "Failed to send email. Check server SMTP configuration."}), 500
+    def _send_async(to_email: str, code: str):
+        """Background worker: delivers OTP email and removes entry on failure."""
+        ok = send_otp_email(to_email, code)
+        if not ok:
+            # Remove the stored OTP so the user can retry without a stale entry
+            otp_store.pop(to_email, None)
+            print(f"[OTP] Async email delivery failed for {to_email}. OTP entry cleared.")
+
+    threading.Thread(target=_send_async, args=(email, otp), daemon=True).start()
 
     return jsonify({"success": True, "message": f"Verification code sent to {email}"})
 
