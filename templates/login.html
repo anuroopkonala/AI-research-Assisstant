@@ -3,138 +3,261 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - AI Research Assistant</title>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <title>Sign In - AI Research Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-dark: #131314;
-            --bg-card: #1e1f20;
-            --text-main: #e3e3e3;
-            --text-muted: #c4c7c5;
-            --primary: #7a9cf8;
-            --border-color: rgba(255, 255, 255, 0.08);
+            --bg: #0f0f10;
+            --card: #1c1c1e;
+            --card-border: rgba(255,255,255,0.07);
+            --text: #e3e3e3;
+            --muted: #9aa0a6;
+            --blue: #7a9cf8;
+            --purple: #c288f9;
+            --red-g: #ea4335;
+            --yellow-g: #fbbc04;
+            --green-g: #34a853;
+            --blue-g: #4285f4;
+            --input-bg: rgba(255,255,255,0.04);
+            --input-border: rgba(255,255,255,0.10);
+            --input-focus: #7a9cf8;
+            --error: #f28b82;
         }
+
         * { box-sizing: border-box; margin: 0; padding: 0; }
+
         body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
+            background: var(--bg);
+            color: var(--text);
             font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 100vh;
+            overflow: hidden;
         }
-        .login-container {
+
+        /* Drifting background glow */
+        body::before {
+            content: '';
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(122,156,248,0.06) 0%, transparent 70%);
+            top: -100px;
+            left: -100px;
+            animation: driftA 18s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(194,136,249,0.05) 0%, transparent 70%);
+            bottom: -80px;
+            right: -80px;
+            animation: driftB 22s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+        @keyframes driftA { from { transform: translate(0,0); } to { transform: translate(60px, 40px); } }
+        @keyframes driftB { from { transform: translate(0,0); } to { transform: translate(-50px, -30px); } }
+
+        /* Card entrance */
+        .auth-wrap {
             width: 100%;
-            max-width: 400px;
+            max-width: 420px;
             padding: 20px;
+            animation: slideUp 0.5s cubic-bezier(0.22,1,0.36,1) both;
         }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
         .card {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 20px;
-            padding: 40px 30px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 44px 36px 36px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.03);
             display: flex;
             flex-direction: column;
-            gap: 25px;
+            gap: 28px;
         }
-        .header {
-            text-align: center;
+
+        /* Animated G logo */
+        .logo-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
         }
-        .header h1 {
-            font-size: 1.8rem;
+        .g-logo {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: conic-gradient(
+                var(--blue-g) 0deg 90deg,
+                var(--red-g) 90deg 180deg,
+                var(--yellow-g) 180deg 270deg,
+                var(--green-g) 270deg 360deg
+            );
+            animation: spinLogo 8s linear infinite;
+            position: relative;
+        }
+        .g-logo::after {
+            content: '';
+            position: absolute;
+            inset: 5px;
+            border-radius: 50%;
+            background: var(--card);
+        }
+        @keyframes spinLogo { to { transform: rotate(360deg); } }
+
+        .logo-wrap h1 {
+            font-family: 'Google Sans', 'Outfit', sans-serif;
+            font-size: 1.65rem;
             font-weight: 500;
-            margin-bottom: 8px;
+            letter-spacing: -0.3px;
         }
-        .header p {
-            color: var(--text-muted);
-            font-size: 0.9rem;
+        .logo-wrap p {
+            font-size: 0.88rem;
+            color: var(--muted);
+            margin-top: -10px;
         }
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
+
+        /* Floating label inputs */
+        .fields { display: flex; flex-direction: column; gap: 16px; }
+
+        .field {
+            position: relative;
         }
-        label {
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        input {
-            background-color: rgba(0,0,0,0.2);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            color: #fff;
-            padding: 12px 16px;
+        .field input {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            color: var(--text);
+            font-family: 'Outfit', sans-serif;
             font-size: 0.95rem;
+            padding: 18px 16px 8px;
             outline: none;
-            transition: border-color 0.2s;
+            transition: border-color 0.22s, box-shadow 0.22s;
         }
-        input:focus {
-            border-color: var(--primary);
+        .field input:focus {
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(122,156,248,0.12);
         }
-        .btn {
-            background-color: var(--primary);
-            color: var(--bg-dark);
-            border: none;
+        .field label {
+            position: absolute;
+            left: 16px;
+            top: 14px;
+            font-size: 0.92rem;
+            color: var(--muted);
+            pointer-events: none;
+            transition: top 0.18s, font-size 0.18s, color 0.18s;
+        }
+        .field input:focus ~ label,
+        .field input:not(:placeholder-shown) ~ label {
+            top: 5px;
+            font-size: 0.72rem;
+            color: var(--input-focus);
+            letter-spacing: 0.3px;
+        }
+
+        /* Alert */
+        .alert {
+            background: rgba(242,139,130,0.10);
+            border: 1px solid rgba(242,139,130,0.22);
+            color: var(--error);
+            padding: 12px 14px;
             border-radius: 10px;
-            padding: 14px;
-            font-size: 1rem;
+            font-size: 0.86rem;
+            text-align: center;
+            animation: shakeIn 0.35s ease;
+        }
+        @keyframes shakeIn {
+            0%,100% { transform: translateX(0); }
+            20%,60%  { transform: translateX(-5px); }
+            40%,80%  { transform: translateX(5px); }
+        }
+
+        /* Submit button */
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, var(--blue) 0%, var(--purple) 100%);
+            color: #0f0f10;
+            border: none;
+            border-radius: 12px;
+            padding: 15px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.97rem;
             font-weight: 600;
             cursor: pointer;
-            transition: opacity 0.2s;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.15s, box-shadow 0.2s;
+            box-shadow: 0 4px 20px rgba(122,156,248,0.25);
+            margin-top: 4px;
         }
-        .btn:hover {
-            opacity: 0.9;
+        .btn-submit::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(255,255,255,0);
+            transition: background 0.2s;
         }
-        .alert {
-            background-color: rgba(248, 113, 113, 0.1);
-            border: 1px solid rgba(248, 113, 113, 0.2);
-            color: #f87171;
-            padding: 12px;
-            border-radius: 10px;
-            font-size: 0.88rem;
-            text-align: center;
+        .btn-submit:hover::before { background: rgba(255,255,255,0.07); }
+        .btn-submit:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 28px rgba(122,156,248,0.35);
         }
+        .btn-submit:active { transform: translateY(0); }
+
+        /* Footer */
         .footer {
             text-align: center;
-            font-size: 0.88rem;
-            color: var(--text-muted);
+            font-size: 0.85rem;
+            color: var(--muted);
         }
         .footer a {
-            color: var(--primary);
+            color: var(--blue);
             text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
         }
-        .footer a:hover {
-            text-decoration: underline;
-        }
+        .footer a:hover { color: var(--purple); text-decoration: underline; }
     </style>
 </head>
 <body>
-    <div class="login-container">
+    <div class="auth-wrap">
         <div class="card">
-            <div class="header">
+            <div class="logo-wrap">
+                <div class="g-logo"></div>
                 <h1>Welcome Back</h1>
-                <p>Login to access the AI Research Assistant</p>
+                <p>Sign in to continue your research</p>
             </div>
-            
+
             {% if error %}
             <div class="alert">{{ error }}</div>
             {% endif %}
 
-            <form action="/login" method="POST" style="display: flex; flex-direction: column; gap: 20px;">
-                <div class="form-group">
-                    <label for="username">Username</label>
-                    <input type="text" id="username" name="username" required autocomplete="username">
+            <form action="/login" method="POST">
+                <div class="fields">
+                    <div class="field">
+                        <input type="text" id="username" name="username" placeholder=" " required autocomplete="username">
+                        <label for="username">Username</label>
+                    </div>
+                    <div class="field">
+                        <input type="password" id="password" name="password" placeholder=" " required autocomplete="current-password">
+                        <label for="password">Password</label>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" name="password" required autocomplete="current-password">
-                </div>
-                <button type="submit" class="btn">Sign In</button>
+                <br>
+                <button type="submit" class="btn-submit">Sign In</button>
             </form>
 
             <div class="footer">

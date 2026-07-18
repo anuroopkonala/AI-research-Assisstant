@@ -3,144 +3,458 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register - AI Research Assistant</title>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <title>Create Account - AI Research Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-dark: #131314;
-            --bg-card: #1e1f20;
-            --text-main: #e3e3e3;
-            --text-muted: #c4c7c5;
-            --primary: #7a9cf8;
-            --border-color: rgba(255, 255, 255, 0.08);
+            --bg: #0f0f10;
+            --card: #1c1c1e;
+            --card-border: rgba(255,255,255,0.07);
+            --text: #e3e3e3;
+            --muted: #9aa0a6;
+            --blue: #7a9cf8;
+            --purple: #c288f9;
+            --red-g: #ea4335;
+            --yellow-g: #fbbc04;
+            --green-g: #34a853;
+            --blue-g: #4285f4;
+            --input-bg: rgba(255,255,255,0.04);
+            --input-border: rgba(255,255,255,0.10);
+            --input-focus: #7a9cf8;
+            --error: #f28b82;
+            --success: #81c995;
         }
+
         * { box-sizing: border-box; margin: 0; padding: 0; }
+
         body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
+            background: var(--bg);
+            color: var(--text);
             font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 100vh;
+            overflow: hidden;
         }
-        .register-container {
+
+        /* Drifting background glow */
+        body::before {
+            content: '';
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(122,156,248,0.06) 0%, transparent 70%);
+            top: -100px;
+            left: -100px;
+            animation: driftA 18s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(194,136,249,0.05) 0%, transparent 70%);
+            bottom: -80px;
+            right: -80px;
+            animation: driftB 22s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+        @keyframes driftA { from { transform: translate(0,0); } to { transform: translate(60px, 40px); } }
+        @keyframes driftB { from { transform: translate(0,0); } to { transform: translate(-50px, -30px); } }
+
+        /* Card */
+        .auth-wrap {
             width: 100%;
-            max-width: 400px;
+            max-width: 420px;
             padding: 20px;
+            animation: slideUp 0.5s cubic-bezier(0.22,1,0.36,1) both;
         }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
         .card {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 20px;
-            padding: 40px 30px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 44px 36px 36px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.03);
             display: flex;
             flex-direction: column;
-            gap: 25px;
+            gap: 28px;
         }
-        .header {
-            text-align: center;
+
+        /* Animated G logo */
+        .logo-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
         }
-        .header h1 {
-            font-size: 1.8rem;
+        .g-logo {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: conic-gradient(
+                var(--blue-g) 0deg 90deg,
+                var(--red-g) 90deg 180deg,
+                var(--yellow-g) 180deg 270deg,
+                var(--green-g) 270deg 360deg
+            );
+            animation: spinLogo 8s linear infinite;
+            position: relative;
+        }
+        .g-logo::after {
+            content: '';
+            position: absolute;
+            inset: 5px;
+            border-radius: 50%;
+            background: var(--card);
+        }
+        @keyframes spinLogo { to { transform: rotate(360deg); } }
+
+        .logo-wrap h1 {
+            font-family: 'Google Sans', 'Outfit', sans-serif;
+            font-size: 1.65rem;
             font-weight: 500;
-            margin-bottom: 8px;
+            letter-spacing: -0.3px;
         }
-        .header p {
-            color: var(--text-muted);
-            font-size: 0.9rem;
+        .logo-wrap p {
+            font-size: 0.88rem;
+            color: var(--muted);
+            margin-top: -10px;
         }
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
+
+        /* Floating label inputs */
+        .field {
+            position: relative;
+            margin-top: 6px;
         }
-        label {
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        input {
-            background-color: rgba(0,0,0,0.2);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            color: #fff;
-            padding: 12px 16px;
+        .field input {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            color: var(--text);
+            font-family: 'Outfit', sans-serif;
             font-size: 0.95rem;
+            padding: 18px 16px 8px;
             outline: none;
-            transition: border-color 0.2s;
+            transition: border-color 0.22s, box-shadow 0.22s;
         }
-        input:focus {
-            border-color: var(--primary);
+        .field input:focus {
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(122,156,248,0.12);
         }
-        .btn {
-            background-color: var(--primary);
-            color: var(--bg-dark);
-            border: none;
+        .field label {
+            position: absolute;
+            left: 16px;
+            top: 14px;
+            font-size: 0.92rem;
+            color: var(--muted);
+            pointer-events: none;
+            transition: top 0.18s, font-size 0.18s, color 0.18s;
+        }
+        .field input:focus ~ label,
+        .field input:not(:placeholder-shown) ~ label {
+            top: 5px;
+            font-size: 0.72rem;
+            color: var(--input-focus);
+            letter-spacing: 0.3px;
+        }
+
+        /* Username availability badge */
+        .username-wrap {
+            position: relative;
+        }
+        .username-wrap .field input {
+            padding-right: 44px;
+        }
+        .u-status {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            font-size: 0;
+            transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+            opacity: 0;
+            scale: 0.6;
+        }
+        .u-status.visible {
+            opacity: 1;
+            scale: 1;
+        }
+        .u-status.checking {
+            background: rgba(122,156,248,0.15);
+        }
+        .u-status.checking::after {
+            content: '';
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(122,156,248,0.3);
+            border-top-color: var(--blue);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            display: block;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .u-status.available {
+            background: rgba(129, 201, 149, 0.15);
+        }
+        .u-status.available svg { display: block; }
+
+        .u-status.taken {
+            background: rgba(242, 139, 130, 0.15);
+        }
+        .u-status.taken svg { display: block; }
+
+        .u-hint {
+            font-size: 0.75rem;
+            margin-top: 5px;
+            padding-left: 4px;
+            height: 14px;
+            transition: color 0.2s, opacity 0.2s;
+            opacity: 0;
+        }
+        .u-hint.show { opacity: 1; }
+        .u-hint.green { color: var(--success); }
+        .u-hint.red   { color: var(--error); }
+        .u-hint.blue  { color: var(--blue); }
+
+        /* Alert box */
+        .alert {
+            background: rgba(242,139,130,0.10);
+            border: 1px solid rgba(242,139,130,0.22);
+            color: var(--error);
+            padding: 12px 14px;
             border-radius: 10px;
-            padding: 14px;
-            font-size: 1rem;
+            font-size: 0.86rem;
+            text-align: center;
+            animation: shakeIn 0.35s ease;
+        }
+        @keyframes shakeIn {
+            0%,100% { transform: translateX(0); }
+            20%,60%  { transform: translateX(-5px); }
+            40%,80%  { transform: translateX(5px); }
+        }
+
+        /* Form layout */
+        .fields { display: flex; flex-direction: column; gap: 16px; }
+
+        /* Submit button */
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, var(--blue) 0%, var(--purple) 100%);
+            color: #0f0f10;
+            border: none;
+            border-radius: 12px;
+            padding: 15px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.97rem;
             font-weight: 600;
             cursor: pointer;
-            transition: opacity 0.2s;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+            box-shadow: 0 4px 20px rgba(122,156,248,0.25);
         }
-        .btn:hover {
-            opacity: 0.9;
+        .btn-submit::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(255,255,255,0);
+            transition: background 0.2s;
         }
-        .alert {
-            background-color: rgba(248, 113, 113, 0.1);
-            border: 1px solid rgba(248, 113, 113, 0.2);
-            color: #f87171;
-            padding: 12px;
-            border-radius: 10px;
-            font-size: 0.88rem;
-            text-align: center;
+        .btn-submit:hover::before { background: rgba(255,255,255,0.07); }
+        .btn-submit:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 28px rgba(122,156,248,0.35);
         }
+        .btn-submit:active { transform: translateY(0); }
+        .btn-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Footer link */
         .footer {
             text-align: center;
-            font-size: 0.88rem;
-            color: var(--text-muted);
+            font-size: 0.85rem;
+            color: var(--muted);
         }
         .footer a {
-            color: var(--primary);
+            color: var(--blue);
             text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
         }
-        .footer a:hover {
-            text-decoration: underline;
-        }
+        .footer a:hover { color: var(--purple); text-decoration: underline; }
     </style>
 </head>
 <body>
-    <div class="register-container">
+    <div class="auth-wrap">
         <div class="card">
-            <div class="header">
+            <div class="logo-wrap">
+                <div class="g-logo"></div>
                 <h1>Create Account</h1>
-                <p>Register to start your academic research</p>
+                <p>Start your deep research journey</p>
             </div>
-            
+
             {% if error %}
             <div class="alert">{{ error }}</div>
             {% endif %}
 
-            <form action="/register" method="POST" style="display: flex; flex-direction: column; gap: 20px;">
-                <div class="form-group">
-                    <label for="username">Username</label>
-                    <input type="text" id="username" name="username" required autocomplete="username">
+            <form action="/register" method="POST" id="regForm">
+                <div class="fields">
+                    <!-- Username with live availability check -->
+                    <div class="username-wrap">
+                        <div class="field">
+                            <input type="text" id="username" name="username" placeholder=" " required autocomplete="username" minlength="3" maxlength="30">
+                            <label for="username">Username</label>
+                        </div>
+                        <div class="u-status" id="uStatus">
+                            <!-- available icon -->
+                            <svg class="icon-ok" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#81c995" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polyline points="20 6 9 17 4 12"/></svg>
+                            <!-- taken icon -->
+                            <svg class="icon-no" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f28b82" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </div>
+                        <div class="u-hint" id="uHint"></div>
+                    </div>
+
+                    <div class="field">
+                        <input type="password" id="password" name="password" placeholder=" " required autocomplete="new-password" minlength="6">
+                        <label for="password">Password</label>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" name="password" required autocomplete="new-password">
-                </div>
-                <button type="submit" class="btn">Register</button>
+
+                <br>
+                <button type="submit" class="btn-submit" id="submitBtn">Create Account</button>
             </form>
 
             <div class="footer">
-                Already have an account? <a href="/login">Sign In</a>
+                Already have an account? <a href="/login">Sign in</a>
             </div>
         </div>
     </div>
+
+    <script>
+        const usernameInput = document.getElementById('username');
+        const uStatus       = document.getElementById('uStatus');
+        const uHint         = document.getElementById('uHint');
+        const submitBtn     = document.getElementById('submitBtn');
+
+        let debounceTimer = null;
+        let lastChecked   = '';
+        let currentState  = 'idle'; // idle | checking | available | taken | short
+
+        function setStatus(state, hintText, hintClass) {
+            currentState = state;
+
+            // Reset badge classes
+            uStatus.className = 'u-status';
+            uStatus.querySelector('.icon-ok').style.display = 'none';
+            uStatus.querySelector('.icon-no').style.display = 'none';
+
+            if (state === 'idle') {
+                uHint.className = 'u-hint';
+                uHint.textContent = '';
+                submitBtn.disabled = false;
+                return;
+            }
+
+            uStatus.classList.add('visible', state);
+
+            if (state === 'available') {
+                uStatus.querySelector('.icon-ok').style.display = 'block';
+                submitBtn.disabled = false;
+            } else if (state === 'taken') {
+                uStatus.querySelector('.icon-no').style.display = 'block';
+                submitBtn.disabled = true;
+            } else if (state === 'checking') {
+                submitBtn.disabled = true;
+            } else if (state === 'short') {
+                submitBtn.disabled = true;
+            }
+
+            uHint.className = 'u-hint show ' + (hintClass || '');
+            uHint.textContent = hintText || '';
+        }
+
+        async function checkUsername(value) {
+            if (value === lastChecked) return;
+            lastChecked = value;
+
+            if (value.length < 3) {
+                setStatus('short', value.length > 0 ? 'Must be at least 3 characters' : '', 'red');
+                return;
+            }
+
+            setStatus('checking', 'Checking availability...', 'blue');
+
+            try {
+                const res  = await fetch(`/check_username?username=${encodeURIComponent(value)}`);
+                const data = await res.json();
+
+                // Only apply if the input hasn't changed since the request fired
+                if (usernameInput.value.trim() !== value) return;
+
+                if (data.reason === 'too_short') {
+                    setStatus('short', 'Must be at least 3 characters', 'red');
+                } else if (data.available) {
+                    setStatus('available', `"${value}" is available`, 'green');
+                } else {
+                    setStatus('taken', `"${value}" is already taken`, 'red');
+                }
+            } catch (_) {
+                setStatus('idle', '', '');
+            }
+        }
+
+        usernameInput.addEventListener('input', () => {
+            const val = usernameInput.value.trim();
+
+            if (!val) {
+                setStatus('idle', '', '');
+                clearTimeout(debounceTimer);
+                return;
+            }
+
+            // Show spinner immediately, then debounce the actual fetch
+            if (val.length >= 3) {
+                setStatus('checking', 'Checking availability...', 'blue');
+            }
+
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => checkUsername(val), 420);
+        });
+
+        // Block form submit if username is taken
+        document.getElementById('regForm').addEventListener('submit', function(e) {
+            if (currentState === 'taken' || currentState === 'short' || currentState === 'checking') {
+                e.preventDefault();
+                // Shake the badge as feedback
+                uStatus.animate([
+                    { transform: 'translateY(-50%) translateX(0)' },
+                    { transform: 'translateY(-50%) translateX(-5px)' },
+                    { transform: 'translateY(-50%) translateX(5px)' },
+                    { transform: 'translateY(-50%) translateX(0)' },
+                ], { duration: 300, easing: 'ease-in-out' });
+            }
+        });
+    </script>
 </body>
 </html>

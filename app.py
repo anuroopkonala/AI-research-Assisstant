@@ -197,6 +197,22 @@ def register():
     return render_template("register.html")
 
 
+@app.route('/check_username')
+def check_username():
+    """Returns JSON indicating whether a given username is already taken."""
+    username = request.args.get('username', '').strip()
+    if not username or len(username) < 3:
+        return jsonify({"available": False, "reason": "too_short"})
+
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    cursor.execute("SELECT 1 FROM users WHERE username = ?", (username,))
+    exists = cursor.fetchone() is not None
+    conn.close()
+
+    return jsonify({"available": not exists, "reason": "taken" if exists else "ok"})
+
+
 @app.route('/logout')
 def logout():
     """Clears user session and redirects to login page."""
@@ -302,4 +318,4 @@ def cancel_research():
 
 if __name__ == '__main__':
     # Run the web server on port 5000
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    app.run(port=5000, debug=True)
