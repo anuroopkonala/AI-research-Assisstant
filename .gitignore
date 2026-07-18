@@ -37,6 +37,8 @@ user_memory.db
 # Generated Research report outputs (temporary compiled artifacts)
 output.txt
 output.pdf
+reports/
+
 
 # Editor configs
 .vscode/

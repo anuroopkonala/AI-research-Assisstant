@@ -85,6 +85,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Check status on load to prevent losing data on refresh
     checkActiveSession();
+    refreshHistory();
+
 
     // Expand textarea height dynamically as user types
     queryInput.addEventListener('input', () => {
@@ -175,6 +177,109 @@ document.addEventListener('DOMContentLoaded', () => {
             });
     }
 
+    // ---------------------------------------------------------------------------
+    // Persistent history sidebar
+    // ---------------------------------------------------------------------------
+
+    let activeHistorySessionId = null;
+
+    function refreshHistory() {
+        fetch('/api/history')
+            .then(res => res.ok ? res.json() : [])
+            .then(sessions => {
+                historyList.innerHTML = '';
+                if (!sessions.length) {
+                    const empty = document.createElement('div');
+                    empty.className = 'history-empty';
+                    empty.textContent = 'No research history yet.';
+                    historyList.appendChild(empty);
+                    return;
+                }
+                sessions.forEach(s => {
+                    const item = document.createElement('div');
+                    item.className = 'history-item';
+                    if (s.session_id === activeHistorySessionId) item.classList.add('active');
+
+                    // Date badge
+                    const date = new Date(s.timestamp);
+                    const label = date.toLocaleDateString('en-IN', { month: 'short', day: 'numeric' });
+
+                    item.innerHTML = `
+                        <span class="history-query">${s.user_query.length > 28 ? s.user_query.substring(0,28)+'...' : s.user_query}</span>
+                        <span class="history-date">${label}</span>
+                    `;
+                    item.addEventListener('click', () => loadHistorySession(s.session_id, item));
+                    historyList.appendChild(item);
+                });
+            })
+            .catch(() => {});
+    }
+
+    function loadHistorySession(sessionId, itemEl) {
+        activeHistorySessionId = sessionId;
+        // Mark active
+        document.querySelectorAll('.history-item').forEach(i => i.classList.remove('active'));
+        if (itemEl) itemEl.classList.add('active');
+
+        fetch(`/api/session/${sessionId}`)
+            .then(res => res.ok ? res.json() : null)
+            .then(rec => {
+                if (!rec) return;
+
+                // Restore the view layout
+                landingView.classList.add('hidden');
+                responseView.classList.remove('hidden');
+                userQueryDisplay.textContent = rec.user_query;
+                geminiLoading.classList.add('hidden');
+                downloadCard.classList.remove('hidden');
+                reportPreviewBox.classList.add('hidden');
+                pipelineStatus.textContent = 'Research completed.';
+                sendBtn.classList.remove('hidden');
+                stopBtn.classList.add('hidden');
+
+                // Replay logs
+                liveReportContainer.innerHTML = '';
+                logLineCount = 0;
+                logsCountBadge.textContent = '0 lines';
+                (rec.logs || []).forEach(line => {
+                    let type = 'system';
+                    if (line.startsWith('[OK]') || line.includes('complete')) type = 'success';
+                    else if (line.startsWith('[Phase') || line.startsWith('---') || line.startsWith('===')) type = 'info';
+                    else if (line.startsWith('[ERROR]')) type = 'error';
+                    appendLog(line, type);
+                });
+                logsExpanderDetails.setAttribute('open', '');
+
+                // Update download buttons to use session_id
+                const dlPdf = document.getElementById('dl-pdf-btn');
+                const dlTxt = document.getElementById('dl-txt-btn');
+                if (dlPdf) dlPdf.href = `/download_pdf?session_id=${sessionId}`;
+                if (dlTxt) dlTxt.href = `/download_report?session_id=${sessionId}`;
+
+                // Fetch and render the report preview if txt_path exists
+                if (rec.txt_path) {
+                    fetch(`/download_report?session_id=${sessionId}`)
+                        .then(r => r.ok ? r.text() : null)
+                        .then(mdText => {
+                            if (!mdText) return;
+                            let html = mdText
+                                .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+                                .replace(/^# (.*$)/gim,'<h2 class="preview-title">$1</h2>')
+                                .replace(/^## (.*$)/gim,'<h3 class="preview-section-title">$1</h3>')
+                                .replace(/^### (.*$)/gim,'<h4 class="preview-subsection-title">$1</h4>')
+                                .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+                                .replace(/\*(.*?)\*/g,'<em>$1</em>')
+                                .replace(/- (.*$)/gim,'<li>$1</li>')
+                                .replace(/\n/g,'<br>');
+                            reportPreviewText.innerHTML = html;
+                            reportPreviewBox.classList.remove('hidden');
+                        })
+                        .catch(() => {});
+                }
+            })
+            .catch(() => {});
+    }
+
     // Restores GUI layout according to active state
     function restoreView(query, isRunning) {
         landingView.classList.add('hidden');
@@ -203,12 +308,8 @@ document.addEventListener('DOMContentLoaded', () => {
             logsExpanderDetails.setAttribute('open', '');
         }
 
-        // Add to history list
-        historyList.innerHTML = '';
-        const histItem = document.createElement('div');
-        histItem.className = 'history-item active';
-        histItem.textContent = query.length > 25 ? query.substring(0, 25) + '...' : query;
-        historyList.appendChild(histItem);
+        // Refresh history sidebar to reflect new session
+        refreshHistory();
     }
 
     // Dynamic markdown renderer helper for live preview panel

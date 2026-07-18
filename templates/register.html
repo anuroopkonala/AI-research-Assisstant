@@ -15,10 +15,6 @@
             --muted: #9aa0a6;
             --blue: #7a9cf8;
             --purple: #c288f9;
-            --red-g: #ea4335;
-            --yellow-g: #fbbc04;
-            --green-g: #34a853;
-            --blue-g: #4285f4;
             --input-bg: rgba(255,255,255,0.04);
             --input-border: rgba(255,255,255,0.10);
             --input-focus: #7a9cf8;
@@ -39,39 +35,31 @@
             overflow: hidden;
         }
 
-        /* Drifting background glow */
+        /* Background glow orbs */
         body::before {
             content: '';
             position: fixed;
-            width: 600px;
-            height: 600px;
-            border-radius: 50%;
+            width: 600px; height: 600px; border-radius: 50%;
             background: radial-gradient(circle, rgba(122,156,248,0.06) 0%, transparent 70%);
-            top: -100px;
-            left: -100px;
+            top: -100px; left: -100px;
             animation: driftA 18s ease-in-out infinite alternate;
             pointer-events: none;
         }
         body::after {
             content: '';
             position: fixed;
-            width: 500px;
-            height: 500px;
-            border-radius: 50%;
+            width: 500px; height: 500px; border-radius: 50%;
             background: radial-gradient(circle, rgba(194,136,249,0.05) 0%, transparent 70%);
-            bottom: -80px;
-            right: -80px;
+            bottom: -80px; right: -80px;
             animation: driftB 22s ease-in-out infinite alternate;
             pointer-events: none;
         }
         @keyframes driftA { from { transform: translate(0,0); } to { transform: translate(60px, 40px); } }
         @keyframes driftB { from { transform: translate(0,0); } to { transform: translate(-50px, -30px); } }
 
-        /* Card */
+        /* Card entrance */
         .auth-wrap {
-            width: 100%;
-            max-width: 420px;
-            padding: 20px;
+            width: 100%; max-width: 430px; padding: 20px;
             animation: slideUp 0.5s cubic-bezier(0.22,1,0.36,1) both;
         }
         @keyframes slideUp {
@@ -83,58 +71,56 @@
             background: var(--card);
             border: 1px solid var(--card-border);
             border-radius: 24px;
-            padding: 44px 36px 36px;
+            padding: 40px 36px 36px;
             box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.03);
-            display: flex;
-            flex-direction: column;
-            gap: 28px;
         }
 
-        /* Custom logo */
+        /* Logo + header */
         .logo-wrap {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 14px;
+            display: flex; flex-direction: column; align-items: center; gap: 14px;
+            margin-bottom: 28px;
         }
         .app-logo {
-            width: 64px;
-            height: 64px;
+            width: 56px; height: 56px;
             animation: logoPulse 3s ease-in-out infinite;
-            filter: drop-shadow(0 0 12px rgba(122,156,248,0.45));
+            filter: drop-shadow(0 0 10px rgba(122,156,248,0.45));
         }
         @keyframes logoPulse {
-            0%, 100% { filter: drop-shadow(0 0 10px rgba(122,156,248,0.4)); }
-            50%       { filter: drop-shadow(0 0 22px rgba(194,136,249,0.6)); }
+            0%,100% { filter: drop-shadow(0 0 10px rgba(122,156,248,0.4)); }
+            50%      { filter: drop-shadow(0 0 22px rgba(194,136,249,0.65)); }
         }
-
         .logo-wrap h1 {
-            font-family: 'Google Sans', 'Outfit', sans-serif;
-            font-size: 1.65rem;
-            font-weight: 500;
-            letter-spacing: -0.3px;
+            font-family: 'Google Sans','Outfit',sans-serif;
+            font-size: 1.6rem; font-weight: 500; letter-spacing: -0.3px;
         }
-        .logo-wrap p {
-            font-size: 0.88rem;
-            color: var(--muted);
-            margin-top: -10px;
-        }
+        .logo-wrap p { font-size: 0.87rem; color: var(--muted); margin-top: -10px; }
 
-        /* Floating label inputs */
-        .field {
-            position: relative;
-            margin-top: 6px;
+        /* Step progress dots */
+        .step-dots {
+            display: flex; justify-content: center; gap: 8px; margin-bottom: 24px;
         }
+        .dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            transition: background 0.3s, transform 0.3s;
+        }
+        .dot.active { background: var(--blue); transform: scale(1.3); }
+        .dot.done   { background: var(--success); }
+
+        /* Step panels */
+        .step { display: none; flex-direction: column; gap: 16px; }
+        .step.active { display: flex; animation: stepIn 0.35s cubic-bezier(0.22,1,0.36,1) both; }
+        .step.exit   { animation: stepOut 0.25s ease forwards; }
+        @keyframes stepIn  { from { opacity:0; transform:translateX(24px); } to { opacity:1; transform:translateX(0); } }
+        @keyframes stepOut { from { opacity:1; transform:translateX(0); } to { opacity:0; transform:translateX(-20px); } }
+
+        /* Floating label fields */
+        .field { position: relative; }
         .field input {
-            width: 100%;
-            background: var(--input-bg);
-            border: 1px solid var(--input-border);
-            border-radius: 12px;
-            color: var(--text);
-            font-family: 'Outfit', sans-serif;
-            font-size: 0.95rem;
-            padding: 18px 16px 8px;
-            outline: none;
+            width: 100%; background: var(--input-bg);
+            border: 1px solid var(--input-border); border-radius: 12px;
+            color: var(--text); font-family: 'Outfit',sans-serif; font-size: 0.95rem;
+            padding: 18px 16px 8px 16px; outline: none;
             transition: border-color 0.22s, box-shadow 0.22s;
         }
         .field input:focus {
@@ -142,97 +128,95 @@
             box-shadow: 0 0 0 3px rgba(122,156,248,0.12);
         }
         .field label {
-            position: absolute;
-            left: 16px;
-            top: 14px;
-            font-size: 0.92rem;
-            color: var(--muted);
+            position: absolute; left: 16px; top: 14px;
+            font-size: 0.92rem; color: var(--muted);
             pointer-events: none;
             transition: top 0.18s, font-size 0.18s, color 0.18s;
         }
         .field input:focus ~ label,
         .field input:not(:placeholder-shown) ~ label {
-            top: 5px;
-            font-size: 0.72rem;
-            color: var(--input-focus);
-            letter-spacing: 0.3px;
+            top: 5px; font-size: 0.72rem; color: var(--input-focus); letter-spacing: 0.3px;
         }
 
-        /* Username availability badge */
-        .username-wrap {
-            position: relative;
-        }
-        .username-wrap .field input {
-            padding-right: 44px;
-        }
+        /* Username availability */
+        .username-wrap { position: relative; }
+        .username-wrap .field input { padding-right: 44px; }
         .u-status {
-            position: absolute;
-            right: 13px;
-            top: 50%;
-            transform: translateY(-50%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 26px;
-            height: 26px;
-            border-radius: 50%;
-            font-size: 0;
+            position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+            width: 26px; height: 26px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; scale: 0.6;
             transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
-            opacity: 0;
-            scale: 0.6;
         }
-        .u-status.visible {
-            opacity: 1;
-            scale: 1;
-        }
-        .u-status.checking {
-            background: rgba(122,156,248,0.15);
-        }
+        .u-status.visible { opacity: 1; scale: 1; }
+        .u-status.checking { background: rgba(122,156,248,0.15); }
         .u-status.checking::after {
-            content: '';
-            width: 14px;
-            height: 14px;
-            border: 2px solid rgba(122,156,248,0.3);
-            border-top-color: var(--blue);
-            border-radius: 50%;
-            animation: spin 0.7s linear infinite;
-            display: block;
+            content: ''; width: 14px; height: 14px;
+            border: 2px solid rgba(122,156,248,0.3); border-top-color: var(--blue);
+            border-radius: 50%; animation: spin 0.7s linear infinite; display: block;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
-
-        .u-status.available {
-            background: rgba(129, 201, 149, 0.15);
-        }
-        .u-status.available svg { display: block; }
-
-        .u-status.taken {
-            background: rgba(242, 139, 130, 0.15);
-        }
-        .u-status.taken svg { display: block; }
-
-        .u-hint {
-            font-size: 0.75rem;
-            margin-top: 5px;
-            padding-left: 4px;
-            height: 14px;
-            transition: color 0.2s, opacity 0.2s;
-            opacity: 0;
-        }
-        .u-hint.show { opacity: 1; }
+        .u-status.available { background: rgba(129,201,149,0.15); }
+        .u-status.taken     { background: rgba(242,139,130,0.15); }
+        .u-hint { font-size: 0.75rem; margin-top: 5px; padding-left: 4px; height: 14px; opacity: 0; transition: opacity 0.2s; }
+        .u-hint.show  { opacity: 1; }
         .u-hint.green { color: var(--success); }
         .u-hint.red   { color: var(--error); }
         .u-hint.blue  { color: var(--blue); }
 
-        /* Alert box */
+        /* OTP grid */
+        .otp-label {
+            font-size: 0.88rem; color: var(--muted); text-align: center; line-height: 1.5;
+        }
+        .otp-label strong { color: var(--text); }
+        .otp-grid {
+            display: flex; gap: 10px; justify-content: center; margin: 4px 0;
+        }
+        .otp-box {
+            width: 50px; height: 58px;
+            background: var(--input-bg); border: 1.5px solid var(--input-border);
+            border-radius: 12px; color: var(--text);
+            font-size: 1.5rem; font-weight: 600; font-family: 'Outfit',monospace;
+            text-align: center; outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+            caret-color: var(--blue);
+        }
+        .otp-box:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(122,156,248,0.15);
+            transform: translateY(-2px);
+        }
+        .otp-box.filled { border-color: rgba(122,156,248,0.5); }
+        .otp-box.shake  { animation: otpShake 0.35s ease; }
+        @keyframes otpShake {
+            0%,100% { transform: translateX(0); }
+            20%,60% { transform: translateX(-4px); }
+            40%,80% { transform: translateX(4px); }
+        }
+
+        /* Resend row */
+        .resend-row {
+            display: flex; justify-content: center; align-items: center;
+            gap: 6px; font-size: 0.84rem; color: var(--muted);
+        }
+        #resend-btn {
+            background: none; border: none; cursor: pointer; padding: 0;
+            color: var(--blue); font-size: 0.84rem; font-family: 'Outfit',sans-serif;
+            font-weight: 500; transition: color 0.2s;
+        }
+        #resend-btn:hover:not(:disabled) { color: var(--purple); }
+        #resend-btn:disabled { color: var(--muted); cursor: default; }
+
+        /* Alert */
         .alert {
-            background: rgba(242,139,130,0.10);
-            border: 1px solid rgba(242,139,130,0.22);
-            color: var(--error);
-            padding: 12px 14px;
-            border-radius: 10px;
-            font-size: 0.86rem;
-            text-align: center;
+            background: rgba(242,139,130,0.10); border: 1px solid rgba(242,139,130,0.22);
+            color: var(--error); padding: 11px 14px; border-radius: 10px;
+            font-size: 0.85rem; text-align: center;
             animation: shakeIn 0.35s ease;
+        }
+        .alert.success {
+            background: rgba(129,201,149,0.10); border-color: rgba(129,201,149,0.22);
+            color: var(--success);
         }
         @keyframes shakeIn {
             0%,100% { transform: translateX(0); }
@@ -240,211 +224,424 @@
             40%,80%  { transform: translateX(5px); }
         }
 
-        /* Form layout */
-        .fields { display: flex; flex-direction: column; gap: 16px; }
-
-        /* Submit button */
+        /* Buttons */
         .btn-submit {
             width: 100%;
             background: linear-gradient(135deg, var(--blue) 0%, var(--purple) 100%);
-            color: #0f0f10;
-            border: none;
-            border-radius: 12px;
-            padding: 15px;
-            font-family: 'Outfit', sans-serif;
-            font-size: 0.97rem;
-            font-weight: 600;
-            cursor: pointer;
-            position: relative;
-            overflow: hidden;
+            color: #0f0f10; border: none; border-radius: 12px; padding: 15px;
+            font-family: 'Outfit',sans-serif; font-size: 0.97rem; font-weight: 600;
+            cursor: pointer; position: relative; overflow: hidden;
             transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
             box-shadow: 0 4px 20px rgba(122,156,248,0.25);
         }
-        .btn-submit::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: rgba(255,255,255,0);
-            transition: background 0.2s;
-        }
-        .btn-submit:hover::before { background: rgba(255,255,255,0.07); }
-        .btn-submit:hover {
+        .btn-submit:hover:not(:disabled) {
             transform: translateY(-1px);
             box-shadow: 0 8px 28px rgba(122,156,248,0.35);
         }
         .btn-submit:active { transform: translateY(0); }
-        .btn-submit:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
-        }
+        .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
 
         /* Footer link */
-        .footer {
-            text-align: center;
-            font-size: 0.85rem;
-            color: var(--muted);
-        }
-        .footer a {
-            color: var(--blue);
-            text-decoration: none;
-            font-weight: 500;
-            transition: color 0.2s;
-        }
+        .footer { text-align: center; font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+        .footer a { color: var(--blue); text-decoration: none; font-weight: 500; transition: color 0.2s; }
         .footer a:hover { color: var(--purple); text-decoration: underline; }
+
+        /* Spinner inside button */
+        .btn-spinner {
+            display: inline-block; width: 16px; height: 16px;
+            border: 2px solid rgba(15,15,16,0.3); border-top-color: #0f0f10;
+            border-radius: 50%; animation: spin 0.7s linear infinite;
+            vertical-align: middle; margin-right: 8px;
+        }
     </style>
 </head>
 <body>
-    <div class="auth-wrap">
-        <div class="card">
-            <div class="logo-wrap">
-                <img src="/static/img/logo.svg" alt="AI Research Assistant" class="app-logo">
-                <h1>Create Account</h1>
-                <p>Start your deep research journey</p>
-            </div>
+<div class="auth-wrap">
+  <div class="card">
 
-            {% if error %}
-            <div class="alert">{{ error }}</div>
-            {% endif %}
-
-            <form action="/register" method="POST" id="regForm">
-                <div class="fields">
-                    <!-- Username with live availability check -->
-                    <div class="username-wrap">
-                        <div class="field">
-                            <input type="text" id="username" name="username" placeholder=" " required autocomplete="username" minlength="3" maxlength="30">
-                            <label for="username">Username</label>
-                        </div>
-                        <div class="u-status" id="uStatus">
-                            <!-- available icon -->
-                            <svg class="icon-ok" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#81c995" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polyline points="20 6 9 17 4 12"/></svg>
-                            <!-- taken icon -->
-                            <svg class="icon-no" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f28b82" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                        </div>
-                        <div class="u-hint" id="uHint"></div>
-                    </div>
-
-                    <div class="field">
-                        <input type="password" id="password" name="password" placeholder=" " required autocomplete="new-password" minlength="6">
-                        <label for="password">Password</label>
-                    </div>
-                </div>
-
-                <br>
-                <button type="submit" class="btn-submit" id="submitBtn">Create Account</button>
-            </form>
-
-            <div class="footer">
-                Already have an account? <a href="/login">Sign in</a>
-            </div>
-        </div>
+    <!-- Logo -->
+    <div class="logo-wrap">
+      <img src="/static/img/logo.svg" alt="AI Research Assistant" class="app-logo">
+      <h1>Create Account</h1>
+      <p>Start your deep research journey</p>
     </div>
 
-    <script>
-        const usernameInput = document.getElementById('username');
-        const uStatus       = document.getElementById('uStatus');
-        const uHint         = document.getElementById('uHint');
-        const submitBtn     = document.getElementById('submitBtn');
+    <!-- Step progress dots -->
+    <div class="step-dots">
+      <div class="dot active" id="dot-1"></div>
+      <div class="dot" id="dot-2"></div>
+    </div>
 
-        let debounceTimer = null;
-        let lastChecked   = '';
-        let currentState  = 'idle'; // idle | checking | available | taken | short
+    <!-- Error / info banner -->
+    <div id="alert-box" style="display:none;"></div>
 
-        function setStatus(state, hintText, hintClass) {
-            currentState = state;
+    <!-- ======================== STEP 1 ======================== -->
+    <div class="step active" id="step-1">
 
-            // Reset badge classes
-            uStatus.className = 'u-status';
-            uStatus.querySelector('.icon-ok').style.display = 'none';
-            uStatus.querySelector('.icon-no').style.display = 'none';
+      <!-- Username with live check -->
+      <div class="username-wrap">
+        <div class="field">
+          <input type="text" id="username" placeholder=" " autocomplete="username" minlength="3" maxlength="30">
+          <label for="username">Username</label>
+        </div>
+        <div class="u-status" id="u-status">
+          <svg class="icon-ok" width="14" height="14" viewBox="0 0 24 24" fill="none"
+               stroke="#81c995" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+               style="display:none"><polyline points="20 6 9 17 4 12"/></svg>
+          <svg class="icon-no" width="14" height="14" viewBox="0 0 24 24" fill="none"
+               stroke="#f28b82" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+               style="display:none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </div>
+        <div class="u-hint" id="u-hint"></div>
+      </div>
 
-            if (state === 'idle') {
-                uHint.className = 'u-hint';
-                uHint.textContent = '';
-                submitBtn.disabled = false;
-                return;
-            }
+      <!-- Email -->
+      <div class="field">
+        <input type="email" id="email" placeholder=" " autocomplete="email">
+        <label for="email">Email address</label>
+      </div>
 
-            uStatus.classList.add('visible', state);
+      <!-- Password -->
+      <div class="field">
+        <input type="password" id="password" placeholder=" " autocomplete="new-password" minlength="6">
+        <label for="password">Password (min. 6 characters)</label>
+      </div>
 
-            if (state === 'available') {
-                uStatus.querySelector('.icon-ok').style.display = 'block';
-                submitBtn.disabled = false;
-            } else if (state === 'taken') {
-                uStatus.querySelector('.icon-no').style.display = 'block';
-                submitBtn.disabled = true;
-            } else if (state === 'checking') {
-                submitBtn.disabled = true;
-            } else if (state === 'short') {
-                submitBtn.disabled = true;
-            }
+      <button class="btn-submit" id="continue-btn">Continue</button>
 
-            uHint.className = 'u-hint show ' + (hintClass || '');
-            uHint.textContent = hintText || '';
-        }
+      <div class="footer">Already have an account? <a href="/login">Sign in</a></div>
+    </div>
 
-        async function checkUsername(value) {
-            if (value === lastChecked) return;
-            lastChecked = value;
+    <!-- ======================== STEP 2 ======================== -->
+    <div class="step" id="step-2">
 
-            if (value.length < 3) {
-                setStatus('short', value.length > 0 ? 'Must be at least 3 characters' : '', 'red');
-                return;
-            }
+      <p class="otp-label">
+        We sent a 6-digit code to<br>
+        <strong id="email-display"></strong>
+      </p>
 
-            setStatus('checking', 'Checking availability...', 'blue');
+      <!-- 6-box OTP grid -->
+      <div class="otp-grid">
+        <input type="text" inputmode="numeric" maxlength="1" class="otp-box" id="otp-0">
+        <input type="text" inputmode="numeric" maxlength="1" class="otp-box" id="otp-1">
+        <input type="text" inputmode="numeric" maxlength="1" class="otp-box" id="otp-2">
+        <input type="text" inputmode="numeric" maxlength="1" class="otp-box" id="otp-3">
+        <input type="text" inputmode="numeric" maxlength="1" class="otp-box" id="otp-4">
+        <input type="text" inputmode="numeric" maxlength="1" class="otp-box" id="otp-5">
+      </div>
 
-            try {
-                const res  = await fetch(`/check_username?username=${encodeURIComponent(value)}`);
-                const data = await res.json();
+      <!-- Resend countdown -->
+      <div class="resend-row">
+        Didn't get it?
+        <button id="resend-btn" disabled>Resend (<span id="resend-timer">60</span>s)</button>
+      </div>
 
-                // Only apply if the input hasn't changed since the request fired
-                if (usernameInput.value.trim() !== value) return;
+      <button class="btn-submit" id="verify-btn">Verify &amp; Create Account</button>
 
-                if (data.reason === 'too_short') {
-                    setStatus('short', 'Must be at least 3 characters', 'red');
-                } else if (data.available) {
-                    setStatus('available', `"${value}" is available`, 'green');
-                } else {
-                    setStatus('taken', `"${value}" is already taken`, 'red');
-                }
-            } catch (_) {
-                setStatus('idle', '', '');
-            }
-        }
+      <div class="footer">
+        <a href="#" id="back-btn">Use a different email</a>
+      </div>
+    </div>
 
-        usernameInput.addEventListener('input', () => {
-            const val = usernameInput.value.trim();
+  </div>
+</div>
 
-            if (!val) {
-                setStatus('idle', '', '');
-                clearTimeout(debounceTimer);
-                return;
-            }
+<script>
+// -----------------------------------------------------------------------
+// State
+// -----------------------------------------------------------------------
+let usernameState  = 'idle'; // idle | checking | available | taken | short
+let debounceTimer  = null;
+let lastChecked    = '';
+let resendInterval = null;
 
-            // Show spinner immediately, then debounce the actual fetch
-            if (val.length >= 3) {
-                setStatus('checking', 'Checking availability...', 'blue');
-            }
+const usernameInput  = document.getElementById('username');
+const emailInput     = document.getElementById('email');
+const passwordInput  = document.getElementById('password');
+const uStatus        = document.getElementById('u-status');
+const uHint          = document.getElementById('u-hint');
+const continueBtn    = document.getElementById('continue-btn');
+const verifyBtn      = document.getElementById('verify-btn');
+const alertBox       = document.getElementById('alert-box');
+const emailDisplay   = document.getElementById('email-display');
+const otpBoxes       = Array.from(document.querySelectorAll('.otp-box'));
+const resendBtn      = document.getElementById('resend-btn');
+const resendTimerEl  = document.getElementById('resend-timer');
+const backBtn        = document.getElementById('back-btn');
+const dot1           = document.getElementById('dot-1');
+const dot2           = document.getElementById('dot-2');
 
-            clearTimeout(debounceTimer);
-            debounceTimer = setTimeout(() => checkUsername(val), 420);
+// -----------------------------------------------------------------------
+// Alert helper
+// -----------------------------------------------------------------------
+function showAlert(msg, type = 'error') {
+    alertBox.innerHTML = `<div class="alert${type === 'success' ? ' success' : ''}">${msg}</div>`;
+    alertBox.style.display = 'block';
+}
+function clearAlert() {
+    alertBox.style.display = 'none';
+    alertBox.innerHTML = '';
+}
+
+// -----------------------------------------------------------------------
+// Username availability checker
+// -----------------------------------------------------------------------
+function setUStatus(state, hintText, hintClass) {
+    usernameState = state;
+    uStatus.className = 'u-status';
+    uStatus.querySelector('.icon-ok').style.display = 'none';
+    uStatus.querySelector('.icon-no').style.display = 'none';
+
+    if (state === 'idle') {
+        uHint.className = 'u-hint'; uHint.textContent = '';
+        return;
+    }
+    uStatus.classList.add('visible', state);
+    if (state === 'available') uStatus.querySelector('.icon-ok').style.display = 'block';
+    if (state === 'taken')     uStatus.querySelector('.icon-no').style.display = 'block';
+
+    uHint.className = `u-hint show ${hintClass || ''}`;
+    uHint.textContent = hintText || '';
+}
+
+async function checkUsername(val) {
+    if (val === lastChecked) return;
+    lastChecked = val;
+    if (val.length < 3) { setUStatus('short', val.length ? 'Minimum 3 characters' : '', 'red'); return; }
+    setUStatus('checking', 'Checking availability...', 'blue');
+    try {
+        const res  = await fetch(`/check_username?username=${encodeURIComponent(val)}`);
+        const data = await res.json();
+        if (usernameInput.value.trim() !== val) return;
+        if (data.reason === 'too_short') setUStatus('short', 'Minimum 3 characters', 'red');
+        else if (data.available)         setUStatus('available', `"${val}" is available`, 'green');
+        else                             setUStatus('taken', `"${val}" is already taken`, 'red');
+    } catch (_) { setUStatus('idle'); }
+}
+
+usernameInput.addEventListener('input', () => {
+    const val = usernameInput.value.trim();
+    if (!val) { setUStatus('idle'); clearTimeout(debounceTimer); return; }
+    if (val.length >= 3) setUStatus('checking', 'Checking...', 'blue');
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => checkUsername(val), 420);
+});
+
+// -----------------------------------------------------------------------
+// Step transition
+// -----------------------------------------------------------------------
+function goToStep2() {
+    const step1 = document.getElementById('step-1');
+    const step2 = document.getElementById('step-2');
+    step1.classList.add('exit');
+    setTimeout(() => {
+        step1.classList.remove('active', 'exit');
+        step2.classList.add('active');
+        dot1.classList.remove('active'); dot1.classList.add('done');
+        dot2.classList.add('active');
+        otpBoxes[0].focus();
+        startResendTimer();
+    }, 240);
+}
+
+function goBackToStep1() {
+    const step1 = document.getElementById('step-1');
+    const step2 = document.getElementById('step-2');
+    step2.classList.remove('active');
+    step1.classList.add('active');
+    dot2.classList.remove('active');
+    dot1.classList.remove('done'); dot1.classList.add('active');
+    clearAlert();
+    stopResendTimer();
+}
+
+// -----------------------------------------------------------------------
+// Continue button — validates step 1, sends OTP
+// -----------------------------------------------------------------------
+continueBtn.addEventListener('click', async () => {
+    clearAlert();
+    const username = usernameInput.value.trim();
+    const email    = emailInput.value.trim();
+    const password = passwordInput.value.trim();
+
+    if (!username || !email || !password) { showAlert('Please fill in all fields.'); return; }
+    if (usernameState === 'taken')  { showAlert('That username is taken. Please choose another.'); return; }
+    if (usernameState === 'short')  { showAlert('Username must be at least 3 characters.'); return; }
+    if (usernameState === 'checking') { showAlert('Please wait while we check username availability.'); return; }
+    if (password.length < 6) { showAlert('Password must be at least 6 characters.'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAlert('Enter a valid email address.'); return; }
+
+    continueBtn.disabled = true;
+    continueBtn.innerHTML = '<span class="btn-spinner"></span>Sending code...';
+
+    try {
+        const res  = await fetch('/send_otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email }),
         });
+        const data = await res.json();
+        if (data.success) {
+            emailDisplay.textContent = email;
+            goToStep2();
+        } else {
+            showAlert(data.message || 'Failed to send verification code.');
+        }
+    } catch (_) {
+        showAlert('Network error. Please try again.');
+    } finally {
+        continueBtn.disabled = false;
+        continueBtn.textContent = 'Continue';
+    }
+});
 
-        // Block form submit if username is taken
-        document.getElementById('regForm').addEventListener('submit', function(e) {
-            if (currentState === 'taken' || currentState === 'short' || currentState === 'checking') {
-                e.preventDefault();
-                // Shake the badge as feedback
-                uStatus.animate([
-                    { transform: 'translateY(-50%) translateX(0)' },
-                    { transform: 'translateY(-50%) translateX(-5px)' },
-                    { transform: 'translateY(-50%) translateX(5px)' },
-                    { transform: 'translateY(-50%) translateX(0)' },
-                ], { duration: 300, easing: 'ease-in-out' });
+// -----------------------------------------------------------------------
+// OTP box behaviour — auto-advance, backspace, paste
+// -----------------------------------------------------------------------
+otpBoxes.forEach((box, i) => {
+    box.addEventListener('input', () => {
+        box.value = box.value.replace(/\D/g, '').slice(0, 1); // digits only
+        box.classList.toggle('filled', box.value.length > 0);
+        if (box.value && i < 5) otpBoxes[i + 1].focus();
+    });
+
+    box.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !box.value && i > 0) {
+            otpBoxes[i - 1].value = '';
+            otpBoxes[i - 1].classList.remove('filled');
+            otpBoxes[i - 1].focus();
+        }
+        if (e.key === 'ArrowLeft'  && i > 0) otpBoxes[i - 1].focus();
+        if (e.key === 'ArrowRight' && i < 5) otpBoxes[i + 1].focus();
+    });
+
+    // Handle paste across all 6 boxes
+    box.addEventListener('paste', (e) => {
+        e.preventDefault();
+        const text = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
+        text.split('').slice(0, 6).forEach((ch, j) => {
+            if (otpBoxes[j]) {
+                otpBoxes[j].value = ch;
+                otpBoxes[j].classList.add('filled');
             }
         });
-    </script>
+        const next = Math.min(text.length, 5);
+        otpBoxes[next].focus();
+    });
+});
+
+function getOtpValue() {
+    return otpBoxes.map(b => b.value).join('');
+}
+
+function shakeOtpBoxes() {
+    otpBoxes.forEach(b => {
+        b.classList.remove('shake');
+        void b.offsetWidth; // reflow
+        b.classList.add('shake');
+    });
+    setTimeout(() => otpBoxes.forEach(b => b.classList.remove('shake')), 400);
+}
+
+// -----------------------------------------------------------------------
+// Verify & Create Account
+// -----------------------------------------------------------------------
+verifyBtn.addEventListener('click', async () => {
+    clearAlert();
+    const otp = getOtpValue();
+    if (otp.length < 6) {
+        shakeOtpBoxes();
+        showAlert('Enter all 6 digits of your verification code.');
+        return;
+    }
+
+    verifyBtn.disabled = true;
+    verifyBtn.innerHTML = '<span class="btn-spinner"></span>Verifying...';
+
+    try {
+        const res = await fetch('/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                username: usernameInput.value.trim(),
+                email:    emailInput.value.trim(),
+                password: passwordInput.value.trim(),
+                otp,
+            }),
+        });
+        const data = await res.json();
+        if (data.success) {
+            showAlert('Account created! Redirecting...', 'success');
+            setTimeout(() => { window.location.href = data.redirect || '/'; }, 800);
+        } else {
+            shakeOtpBoxes();
+            showAlert(data.message || 'Verification failed.');
+        }
+    } catch (_) {
+        showAlert('Network error. Please try again.');
+    } finally {
+        verifyBtn.disabled = false;
+        verifyBtn.textContent = 'Verify & Create Account';
+    }
+});
+
+// -----------------------------------------------------------------------
+// Resend OTP countdown
+// -----------------------------------------------------------------------
+function startResendTimer() {
+    let seconds = 60;
+    resendBtn.disabled = true;
+    resendTimerEl.textContent = seconds;
+    resendBtn.textContent = `Resend (${seconds}s)`;
+    resendInterval = setInterval(() => {
+        seconds--;
+        if (seconds <= 0) {
+            stopResendTimer();
+            resendBtn.disabled = false;
+            resendBtn.textContent = 'Resend code';
+        } else {
+            resendTimerEl.textContent = seconds;
+            resendBtn.textContent = `Resend (${seconds}s)`;
+        }
+    }, 1000);
+}
+
+function stopResendTimer() {
+    if (resendInterval) { clearInterval(resendInterval); resendInterval = null; }
+}
+
+resendBtn.addEventListener('click', async () => {
+    if (resendBtn.disabled) return;
+    clearAlert();
+    const email = emailInput.value.trim();
+    try {
+        const res  = await fetch('/send_otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email }),
+        });
+        const data = await res.json();
+        if (data.success) {
+            otpBoxes.forEach(b => { b.value = ''; b.classList.remove('filled'); });
+            otpBoxes[0].focus();
+            startResendTimer();
+            showAlert('New verification code sent.', 'success');
+        } else {
+            showAlert(data.message || 'Could not resend code.');
+        }
+    } catch (_) {
+        showAlert('Network error.');
+    }
+});
+
+// -----------------------------------------------------------------------
+// Back link
+// -----------------------------------------------------------------------
+backBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    stopResendTimer();
+    goBackToStep1();
+});
+</script>
 </body>
 </html>
