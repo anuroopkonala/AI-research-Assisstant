@@ -432,6 +432,42 @@ def cancel_research():
     return jsonify({"status": "cancelled"})
 
 
+def _resolve_file_path(field: str, session_id: int | None) -> str:
+    """
+    Three-tier file path resolution for download routes.
+
+    Priority order:
+      1. Explicit ?session_id= param  — serve that specific archived session.
+      2. In-memory state path         — current or most-recently completed run
+                                        (populated while server is running).
+      3. DB fallback                  — most recent session stored in the database
+                                        for the logged-in user.  Covers the case
+                                        where the server was restarted and the
+                                        in-memory state was wiped.
+    """
+    username = session.get("username", "")
+
+    # Tier 1 — explicit session requested
+    if session_id:
+        memory = LongTermMemory(db_path=MEM_DB)
+        rec    = memory.get_session_by_id(session_id, username)
+        return rec[field] if rec else ""
+
+    # Tier 2 — live in-memory state still has the path
+    in_memory = state.pdf_path if field == "pdf_path" else state.txt_path
+    if in_memory and os.path.exists(in_memory):
+        return in_memory
+
+    # Tier 3 — server was restarted; fall back to the most recent DB record
+    if username:
+        memory   = LongTermMemory(db_path=MEM_DB)
+        sessions = memory.get_recent_sessions(username=username, limit=1)
+        if sessions:
+            return sessions[0].get(field, "")
+
+    return ""
+
+
 # ---------------------------------------------------------------------------
 # Download Routes (support optional ?session_id= for archived sessions)
 # ---------------------------------------------------------------------------
@@ -441,17 +477,10 @@ def download_pdf():
     if "username" not in session:
         return "Unauthorized", 401
 
-    session_id = request.args.get("session_id", type=int)
-    if session_id:
-        memory = LongTermMemory(db_path=MEM_DB)
-        rec    = memory.get_session_by_id(session_id, session["username"])
-        path   = rec["pdf_path"] if rec else ""
-    else:
-        path = state.pdf_path
-
+    path = _resolve_file_path("pdf_path", request.args.get("session_id", type=int))
     if path and os.path.exists(path):
         return send_file(path, as_attachment=True, download_name="research_report.pdf")
-    return "PDF report not found.", 404
+    return "PDF report not found. Run a research task first.", 404
 
 
 @app.route("/download_report")
@@ -459,17 +488,10 @@ def download_report():
     if "username" not in session:
         return "Unauthorized", 401
 
-    session_id = request.args.get("session_id", type=int)
-    if session_id:
-        memory = LongTermMemory(db_path=MEM_DB)
-        rec    = memory.get_session_by_id(session_id, session["username"])
-        path   = rec["txt_path"] if rec else ""
-    else:
-        path = state.txt_path
-
+    path = _resolve_file_path("txt_path", request.args.get("session_id", type=int))
     if path and os.path.exists(path):
         return send_file(path, as_attachment=True, download_name="research_report.txt")
-    return "Markdown report not found.", 404
+    return "Markdown report not found. Run a research task first.", 404
 
 
 # ---------------------------------------------------------------------------
